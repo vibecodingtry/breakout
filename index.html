@@ -1,0 +1,447 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>Breakout — Arcade Neon</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg1:#150f2e; --bg2:#241a4d; --panel:#1e1745; --panel2:#2a2160;
+  --violet:#a78bfa; --violet2:#8b5cf6; --text:#f5f3ff; --muted:#c4b5fd;
+  --red:#f87171; --orange:#fb923c; --yellow:#facc15; --green:#4ade80; --blue:#38bdf8;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  font-family:"Inter",system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+  background: radial-gradient(900px 500px at 20% -10%, rgba(167,139,250,.35), transparent 60%),
+              radial-gradient(800px 500px at 90% 0%, rgba(56,189,248,.18), transparent 60%),
+              linear-gradient(180deg,var(--bg1),var(--bg2));
+  color:var(--text); min-height:100vh; overflow-x:hidden;
+}
+a{color:inherit}
+.wrap{max-width:980px;margin:0 auto;padding:18px 16px 28px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.back{
+  display:inline-flex;align-items:center;gap:8px;text-decoration:none;font-weight:700;font-size:14px;
+  background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);padding:10px 14px;border-radius:999px;min-height:44px;
+  backdrop-filter: blur(6px);
+}
+.back:hover{background:rgba(255,255,255,.14)}
+.badge{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:800;border:1px solid rgba(167,139,250,.35);padding:8px 10px;border-radius:999px;background:rgba(167,139,250,.12)}
+.hero{text-align:center;padding:18px 0 8px}
+h1{
+  font-family:"Orbitron",system-ui,sans-serif;font-size:clamp(44px,9vw,84px);line-height:.95;margin:6px 0 8px;letter-spacing:.04em;font-weight:900;
+  background:linear-gradient(90deg,#fff, var(--violet) 45%, #38bdf8);-webkit-background-clip:text;background-clip:text;color:transparent;
+  text-shadow:0 0 40px rgba(167,139,250,.0);
+  filter: drop-shadow(0 6px 24px rgba(139,92,246,.45));
+}
+.sub{color:#ddd6fe;max-width:560px;margin:0 auto;font-size:15px;line-height:1.6}
+.hud{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0 12px}
+.stat{background:linear-gradient(180deg, rgba(255,255,255,.10), rgba(255,255,255,.05));border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:12px 10px;text-align:center}
+.stat small{display:block;letter-spacing:.14em;text-transform:uppercase;font-size:11px;color:var(--muted);font-weight:800}
+.stat strong{display:block;font-family:"Orbitron",sans-serif;font-size:26px;margin-top:4px}
+.livesDots{display:flex;justify-content:center;gap:6px;margin-top:8px}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--violet);box-shadow:0 0 12px var(--violet)}
+.dot.off{background:rgba(255,255,255,.18);box-shadow:none}
+.stage{
+  position:relative;background:#0f0a24;border:1px solid rgba(167,139,250,.35);border-radius:22px;overflow:hidden;
+  box-shadow:0 20px 60px rgba(0,0,0,.45), 0 0 0 6px rgba(167,139,250,.08), 0 0 40px rgba(139,92,246,.25);
+}
+canvas{display:block;width:100%;height:auto;aspect-ratio:4/3;background: radial-gradient(600px 300px at 50% 0%, rgba(167,139,250,.18), transparent 60%), #120c2b; touch-action:none}
+.overlay{
+  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:20px;text-align:center;
+  background:linear-gradient(180deg, rgba(21,15,46,.72), rgba(21,15,46,.88));backdrop-filter: blur(3px);
+}
+.overlay.hidden{display:none}
+.card{max-width:460px;width:100%}
+.card h2{font-family:"Orbitron",sans-serif;font-size:clamp(28px,6vw,44px);margin:0 0 8px;letter-spacing:.03em}
+.card p{color:#e9d5ff;line-height:1.6;margin:0 0 16px;font-size:15px}
+.btn{
+  appearance:none;border:0;cursor:pointer;font-weight:800;border-radius:999px;min-height:48px;padding:12px 20px;font-size:15px;
+}
+.btn-primary{background:linear-gradient(90deg,var(--violet2),var(--violet));color:white;box-shadow:0 10px 30px rgba(139,92,246,.45)}
+.btn-ghost{background:rgba(255,255,255,.10);color:white;border:1px solid rgba(255,255,255,.18)}
+.controls{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:14px}
+.controls .btn{flex:1;min-width:130px}
+.how{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.how div{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.09);border-radius:16px;padding:14px}
+.how b{display:block;margin-bottom:6px}
+.how span{color:#ddd6fe;font-size:13px;line-height:1.5;display:block}
+.legend{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:12px}
+.chip{font-size:12px;font-weight:700;padding:7px 10px;border-radius:999px;color:#111827}
+.c1{background:var(--red)} .c2{background:var(--orange)} .c3{background:var(--yellow)} .c4{background:var(--green)} .c5{background:var(--blue)}
+.footer{text-align:center;color:#a5b4fc;font-size:13px;margin-top:16px;line-height:1.6}
+.kbd{background:#fff;color:#1e1b4b;border-radius:6px;padding:2px 7px;font-weight:800;font-size:12px;box-shadow:0 2px 0 #c4b5fd}
+@media(max-width:640px){
+  .hud{grid-template-columns:repeat(2,1fr)}
+  .how{grid-template-columns:1fr}
+  .wrap{padding:14px 12px 22px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <a class="back" href="https://vibecodingtry.github.io/game-hub/">← Semua Game</a>
+    <span class="badge">Arcade • Neon Edition</span>
+  </div>
+
+  <div class="hero">
+    <h1>BREAKOUT</h1>
+    <p class="sub">Pantulkan bola, hancurkan semua bata warna-warni, dan jangan sampai bola jatuh. Setiap level bola makin cepat — seberapa jauh kamu bisa bertahan?</p>
+  </div>
+
+  <div class="hud">
+    <div class="stat"><small>Skor</small><strong id="score">0</strong></div>
+    <div class="stat"><small>Terbaik</small><strong id="best">0</strong></div>
+    <div class="stat"><small>Level</small><strong id="level">1</strong></div>
+    <div class="stat"><small>Nyawa</small><strong id="livesText">3</strong><div class="livesDots" id="livesDots"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div></div>
+  </div>
+
+  <div class="stage" id="stage">
+    <canvas id="game" width="800" height="600" aria-label="Area permainan Breakout"></canvas>
+    <div class="overlay" id="overlay">
+      <div class="card">
+        <h2 id="ovTitle">SIAP MAIN?</h2>
+        <p id="ovText">Gerakkan paddle dengan mouse, tombol panah, atau seret di layar HP. Klik / tekan Spasi untuk meluncurkan bola.</p>
+        <button class="btn btn-primary" id="ovBtn" style="width:100%">▶ &nbsp;MULAI MAIN</button>
+        <p style="margin-top:12px;font-size:13px;color:#c4b5fd">Tekan <span class="kbd">P</span> untuk pause • <span class="kbd">←</span> <span class="kbd">→</span> untuk bergerak</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button class="btn btn-primary" id="btnStart">Mulai / Lanjut</button>
+    <button class="btn btn-ghost" id="btnPause">⏸ Pause (P)</button>
+    <button class="btn btn-ghost" id="btnReset">↺ Ulang dari Awal</button>
+  </div>
+
+  <div class="legend" aria-label="Nilai bata per baris">
+    <span class="chip c1">Baris 1 • 50 poin</span>
+    <span class="chip c2">Baris 2 • 40 poin</span>
+    <span class="chip c3">Baris 3 • 30 poin</span>
+    <span class="chip c4">Baris 4 • 20 poin</span>
+    <span class="chip c5">Baris 5 • 10 poin</span>
+  </div>
+
+  <div class="how">
+    <div><b><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="2" style="vertical-align:-3px;margin-right:6px"><rect x="7" y="2" width="10" height="20" rx="5"/><path d="M12 6v4"/></svg>Mouse & Sentuh</b><span>Gerakkan mouse di atas arena atau seret jari di HP — paddle mengikuti dengan halus.</span></div>
+    <div><b><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="2" style="vertical-align:-3px;margin-right:6px"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M6 14h.01M18 14h.01M9 14h6"/></svg>Keyboard</b><span>Panah kiri / kanan atau A / D untuk bergerak. Spasi untuk meluncurkan bola, P untuk pause.</span></div>
+    <div><b><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="2" style="vertical-align:-3px;margin-right:6px"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M7 6H4a2 2 0 0 0 0 4h3M17 6h3a2 2 0 0 1 0 4h-3"/></svg>Naik Level</b><span>Habiskan semua bata untuk naik level. Bola bertambah cepat setiap level. Kamu punya 3 nyawa.</span></div>
+  </div>
+
+  <p class="footer">Satu file HTML — siap upload ke GitHub Pages dan dimainkan di HP maupun komputer.</p>
+</div>
+
+<script>
+(function(){
+  var canvas = document.getElementById('game');
+  var ctx = canvas.getContext('2d');
+  var W = 800, H = 600;
+  var scoreEl = document.getElementById('score');
+  var bestEl = document.getElementById('best');
+  var levelEl = document.getElementById('level');
+  var livesText = document.getElementById('livesText');
+  var livesDots = document.getElementById('livesDots');
+  var overlay = document.getElementById('overlay');
+  var ovTitle = document.getElementById('ovTitle');
+  var ovText = document.getElementById('ovText');
+  var ovBtn = document.getElementById('ovBtn');
+
+  var best = 0;
+  try{ best = parseInt(localStorage.getItem('breakout-best')||'0',10)||0; }catch(e){}
+  bestEl.textContent = best;
+
+  var ROWS = 5, COLS = 8;
+  var brickW = 86, brickH = 24, brickPad = 10, brickTop = 70, brickLeft = 35;
+  var rowColors = [
+    {a:'#f87171', b:'#ef4444', glow:'rgba(248,113,113,.8)', pts:50},
+    {a:'#fb923c', b:'#f97316', glow:'rgba(251,146,60,.8)', pts:40},
+    {a:'#fde047', b:'#eab308', glow:'rgba(250,204,21,.8)', pts:30},
+    {a:'#4ade80', b:'#22c55e', glow:'rgba(74,222,128,.8)', pts:20},
+    {a:'#38bdf8', b:'#0ea5e9', glow:'rgba(56,189,248,.8)', pts:10}
+  ];
+
+  var paddle = { w:110, h:14, x: W/2-55, y: H-28, speed: 9 };
+  var ball = { x: W/2, y: H-50, r:9, dx: 4, dy: -4, speed: 6, stuck:true };
+  var bricks = [];
+  var particles = [];
+  var stars = [];
+  for(var s=0;s<70;s++){ stars.push({x:Math.random()*W, y:Math.random()*H, r:Math.random()*1.6+0.4, a:Math.random()*0.5+0.15}); }
+
+  var score=0, lives=3, level=1;
+  var running=false, paused=false, gameOver=false, leftPressed=false, rightPressed=false;
+  var rafId=null, lastTime=0;
+
+  function buildBricks(){
+    bricks=[];
+    for(var r=0;r<ROWS;r++){
+      bricks[r]=[];
+      for(var c=0;c<COLS;c++){
+        bricks[r][c]={ x: brickLeft + c*(brickW+brickPad), y: brickTop + r*(brickH+brickPad), w:brickW, h:brickH, alive:true, row:r };
+      }
+    }
+  }
+  function resetBallAndPaddle(){
+    paddle.x = W/2 - paddle.w/2;
+    ball.x = paddle.x + paddle.w/2;
+    ball.y = paddle.y - ball.r - 2;
+    ball.stuck = true;
+    var base = 5 + (level-1)*0.7;
+    ball.speed = base;
+    var angle = -Math.PI/4 + (Math.random()*0.3-0.15);
+    ball.dx = Math.cos(angle)*base * (Math.random()>0.5?1:-1);
+    // ensure upward
+    ball.dy = -Math.abs(Math.sin(Math.PI/4)*base) - 1;
+    // normalize to speed
+    normalizeBall();
+  }
+  function normalizeBall(){
+    var mag = Math.sqrt(ball.dx*ball.dx + ball.dy*ball.dy) || ball.speed;
+    ball.dx = ball.dx/mag*ball.speed;
+    ball.dy = ball.dy/mag*ball.speed;
+  }
+  function updateHUD(){
+    scoreEl.textContent = score;
+    levelEl.textContent = level;
+    livesText.textContent = lives;
+    if(score>best){ best=score; bestEl.textContent=best; try{localStorage.setItem('breakout-best', String(best));}catch(e){} }
+    var dots='';
+    for(var i=0;i<3;i++){ dots += '<span class="dot'+(i<lives?'':' off')+'"></span>'; }
+    livesDots.innerHTML = dots;
+  }
+  function showOverlay(title, text, btn){
+    ovTitle.textContent=title; ovText.textContent=text; ovBtn.textContent=btn;
+    overlay.classList.remove('hidden');
+  }
+  function hideOverlay(){ overlay.classList.add('hidden'); }
+
+  function spawnParticles(x,y,color){
+    for(var i=0;i<14;i++){
+      var a=Math.random()*Math.PI*2, sp=Math.random()*3.2+0.6;
+      particles.push({x:x,y:y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:1,decay:Math.random()*0.03+0.02,size:Math.random()*3+2,color:color});
+    }
+  }
+
+  function launchBall(){
+    if(ball.stuck){ ball.stuck=false; if(ball.dy>0) ball.dy=-ball.dy; }
+  }
+
+  function startGame(newGame){
+    if(newGame){ score=0; lives=3; level=1; buildBricks(); }
+    if(bricks.length===0) buildBricks();
+    gameOver=false; paused=false; running=true;
+    resetBallAndPaddle(); updateHUD(); hideOverlay();
+    if(!rafId){ lastTime=performance.now(); rafId=requestAnimationFrame(loop); }
+  }
+
+  function nextLevel(){
+    level++;
+    buildBricks();
+    resetBallAndPaddle();
+    updateHUD();
+    running=false; paused=false;
+    showOverlay('LEVEL '+level+'!', 'Hebat! Semua bata hancur. Level berikutnya bola lebih cepat (kecepatan '+ball.speed.toFixed(1)+'). Skor kamu sekarang '+score+'.', '▶  LANJUT LEVEL '+level);
+  }
+
+  function endGame(){
+    gameOver=true; running=false;
+    updateHUD();
+    showOverlay('GAME OVER', 'Skor akhir kamu '+score+' • Terbaik '+best+' • Sampai level '+level+'. Coba lagi dan pecahkan rekornya!', '↺  MAIN LAGI');
+  }
+
+  function loseLife(){
+    lives--; updateHUD();
+    if(lives<=0){ endGame(); return; }
+    resetBallAndPaddle();
+    running=false;
+    showOverlay('BOLA JATUH!', 'Nyawa tersisa '+lives+'. Klik lanjut untuk meluncurkan bola lagi.', '▶  LANJUTKAN');
+  }
+
+  function countAlive(){
+    var n=0; for(var r=0;r<ROWS;r++) for(var c=0;c<COLS;c++) if(bricks[r][c].alive) n++; return n;
+  }
+
+  function update(){
+    if(leftPressed) paddle.x -= paddle.speed;
+    if(rightPressed) paddle.x += paddle.speed;
+    if(paddle.x<0) paddle.x=0;
+    if(paddle.x+paddle.w>W) paddle.x=W-paddle.w;
+
+    if(ball.stuck){
+      ball.x = paddle.x + paddle.w/2;
+      ball.y = paddle.y - ball.r - 2;
+    } else {
+      ball.x += ball.dx; ball.y += ball.dy;
+      // walls
+      if(ball.x-ball.r<0){ ball.x=ball.r; ball.dx=Math.abs(ball.dx); }
+      if(ball.x+ball.r>W){ ball.x=W-ball.r; ball.dx=-Math.abs(ball.dx); }
+      if(ball.y-ball.r<0){ ball.y=ball.r; ball.dy=Math.abs(ball.dy); }
+      if(ball.y-ball.r>H+20){ loseLife(); return; }
+
+      // paddle collision
+      if(ball.dy>0 && ball.y+ball.r>=paddle.y && ball.y-ball.r<=paddle.y+paddle.h && ball.x>=paddle.x-ball.r && ball.x<=paddle.x+paddle.w+ball.r){
+        var hit = (ball.x - (paddle.x + paddle.w/2)) / (paddle.w/2); // -1..1
+        var maxAngle = Math.PI*0.38; // ~68deg
+        var ang = hit * maxAngle;
+        // keep speed
+        ball.speed = Math.sqrt(ball.dx*ball.dx+ball.dy*ball.dy);
+        ball.dx = Math.sin(ang)*ball.speed;
+        ball.dy = -Math.cos(ang)*ball.speed;
+        ball.y = paddle.y - ball.r - 1;
+      }
+
+      // bricks collision
+      for(var r=0;r<ROWS;r++){
+        for(var c=0;c<COLS;c++){
+          var b=bricks[r][c];
+          if(!b.alive) continue;
+          if(ball.x+ball.r>b.x && ball.x-ball.r<b.x+b.w && ball.y+ball.r>b.y && ball.y-ball.r<b.y+b.h){
+            b.alive=false;
+            score += rowColors[b.row].pts;
+            spawnParticles(ball.x, ball.y, rowColors[b.row].a);
+            // determine bounce direction by overlap
+            var overlapLeft = (ball.x+ball.r)-b.x;
+            var overlapRight = (b.x+b.w)-(ball.x-ball.r);
+            var overlapTop = (ball.y+ball.r)-b.y;
+            var overlapBottom = (b.y+b.h)-(ball.y-ball.r);
+            var minX = Math.min(overlapLeft, overlapRight);
+            var minY = Math.min(overlapTop, overlapBottom);
+            if(minX < minY){ ball.dx = -ball.dx; } else { ball.dy = -ball.dy; }
+            updateHUD();
+            if(countAlive()===0){ nextLevel(); return; }
+            r=ROWS; break;
+          }
+        }
+      }
+    }
+    // particles
+    for(var i=particles.length-1;i>=0;i--){
+      var p=particles[i]; p.x+=p.vx; p.y+=p.vy; p.vy+=0.05; p.life-=p.decay;
+      if(p.life<=0) particles.splice(i,1);
+    }
+  }
+
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    // stars bg
+    ctx.save();
+    for(var i=0;i<stars.length;i++){ var st=stars[i]; ctx.globalAlpha=st.a; ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(st.x,st.y,st.r,0,Math.PI*2); ctx.fill(); }
+    ctx.restore();
+
+    // bricks
+    for(var r=0;r<ROWS;r++){
+      for(var c=0;c<COLS;c++){
+        var b=bricks[r][c]; if(!b.alive) continue;
+        var col=rowColors[b.row];
+        var grad=ctx.createLinearGradient(b.x,b.y,b.x,b.y+b.h);
+        grad.addColorStop(0,col.a); grad.addColorStop(1,col.b);
+        ctx.save();
+        ctx.shadowColor=col.glow; ctx.shadowBlur=14;
+        ctx.fillStyle=grad;
+        roundRect(b.x,b.y,b.w,b.h,7); ctx.fill();
+        ctx.restore();
+        // highlight
+        ctx.fillStyle='rgba(255,255,255,.28)';
+        roundRect(b.x+4,b.y+3,b.w-8,6,3); ctx.fill();
+      }
+    }
+
+    // paddle glow
+    ctx.save();
+    ctx.shadowColor='rgba(167,139,250,.95)'; ctx.shadowBlur=22;
+    var pg=ctx.createLinearGradient(paddle.x,paddle.y,paddle.x+paddle.w,paddle.y);
+    pg.addColorStop(0,'#8b5cf6'); pg.addColorStop(.5,'#a78bfa'); pg.addColorStop(1,'#38bdf8');
+    ctx.fillStyle=pg; roundRect(paddle.x,paddle.y,paddle.w,paddle.h,8); ctx.fill();
+    ctx.restore();
+    ctx.fillStyle='rgba(255,255,255,.35)'; roundRect(paddle.x+8,paddle.y+3,paddle.w-16,4,2); ctx.fill();
+
+    // particles
+    for(var j=0;j<particles.length;j++){
+      var p=particles[j]; ctx.save(); ctx.globalAlpha=Math.max(p.life,0); ctx.fillStyle=p.color; ctx.shadowColor=p.color; ctx.shadowBlur=10;
+      ctx.beginPath(); ctx.arc(p.x,p.y,p.size,0,Math.PI*2); ctx.fill(); ctx.restore();
+    }
+
+    // ball glow + trail hint
+    ctx.save();
+    ctx.shadowColor='rgba(255,255,255,.95)'; ctx.shadowBlur=20;
+    var bg=ctx.createRadialGradient(ball.x-3,ball.y-3,1,ball.x,ball.y,ball.r);
+    bg.addColorStop(0,'#ffffff'); bg.addColorStop(.6,'#e9d5ff'); bg.addColorStop(1,'#a78bfa');
+    ctx.fillStyle=bg; ctx.beginPath(); ctx.arc(ball.x,ball.y,ball.r,0,Math.PI*2); ctx.fill();
+    ctx.restore();
+
+    if(ball.stuck && running && !paused){
+      ctx.fillStyle='rgba(255,255,255,.85)'; ctx.font='700 15px Inter, sans-serif'; ctx.textAlign='center';
+      ctx.fillText('Klik / Spasi untuk meluncurkan bola', W/2, H-70);
+    }
+    if(paused){
+      ctx.fillStyle='rgba(15,10,36,.55)'; ctx.fillRect(0,0,W,H);
+      ctx.fillStyle='#fff'; ctx.font='900 42px Orbitron, sans-serif'; ctx.textAlign='center'; ctx.fillText('PAUSE', W/2, H/2);
+      ctx.font='600 15px Inter, sans-serif'; ctx.fillStyle='#ddd6fe'; ctx.fillText('Tekan P atau tombol Lanjut untuk melanjutkan', W/2, H/2+30);
+    }
+  }
+  function roundRect(x,y,w,h,r){
+    ctx.beginPath();
+    ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath();
+  }
+
+  function loop(now){
+    rafId=requestAnimationFrame(loop);
+    if(running && !paused){ update(); }
+    draw();
+  }
+
+  // Input: mouse
+  function pointerToPaddle(clientX){
+    var rect=canvas.getBoundingClientRect();
+    var scaleX = W / rect.width;
+    var x = (clientX - rect.left)*scaleX;
+    paddle.x = x - paddle.w/2;
+    if(paddle.x<0) paddle.x=0; if(paddle.x+paddle.w>W) paddle.x=W-paddle.w;
+  }
+  canvas.addEventListener('mousemove', function(e){ pointerToPaddle(e.clientX); });
+  canvas.addEventListener('mousedown', function(){ if(running && !paused) launchBall(); else if(!running && !gameOver){ /* overlay button handles */ } });
+  canvas.addEventListener('touchstart', function(e){ if(e.touches[0]) pointerToPaddle(e.touches[0].clientX); if(running) launchBall(); e.preventDefault(); }, {passive:false});
+  canvas.addEventListener('touchmove', function(e){ if(e.touches[0]) pointerToPaddle(e.touches[0].clientX); e.preventDefault(); }, {passive:false});
+
+  document.addEventListener('keydown', function(e){
+    if(e.key==='ArrowLeft' || e.key==='a' || e.key==='A') leftPressed=true;
+    if(e.key==='ArrowRight' || e.key==='d' || e.key==='D') rightPressed=true;
+    if(e.key===' '){ e.preventDefault(); if(!running && overlay.classList.contains('hidden')===false){ /* let button handle */ } else if(running && !paused) launchBall(); else if(!running) startGame(gameOver); }
+    if(e.key==='p' || e.key==='P'){ togglePause(); }
+  });
+  document.addEventListener('keyup', function(e){
+    if(e.key==='ArrowLeft' || e.key==='a' || e.key==='A') leftPressed=false;
+    if(e.key==='ArrowRight' || e.key==='d' || e.key==='D') rightPressed=false;
+  });
+
+  function togglePause(){
+    if(!running) return;
+    paused=!paused;
+    document.getElementById('btnPause').textContent = paused ? '▶ Lanjut (P)' : '⏸ Pause (P)';
+    draw();
+  }
+
+  ovBtn.addEventListener('click', function(){
+    if(gameOver){ startGame(true); }
+    else { running=true; paused=false; hideOverlay(); if(!rafId) rafId=requestAnimationFrame(loop); }
+  });
+  document.getElementById('btnStart').addEventListener('click', function(){
+    if(gameOver || !running){ startGame(gameOver); } else if(paused){ togglePause(); } else { launchBall(); }
+  });
+  document.getElementById('btnPause').addEventListener('click', togglePause);
+  document.getElementById('btnReset').addEventListener('click', function(){ startGame(true); });
+
+  // init
+  buildBricks(); resetBallAndPaddle(); updateHUD(); draw();
+  rafId=requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
